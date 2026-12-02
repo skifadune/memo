@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1e6">
+<meta name="description" content="Catatan pribadi dan arsip transkrip dalam satu tempat.">
+<meta name="apple-mobile-web-app-title" content="Memo">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Notes</title>
+<style>
+  :root { color-scheme: light; --paper:#eef1e6; --white:#fffaf2; --ink:#2a363b; --muted:#485754; --line:#d2d8ca; --green:#31453f; --sage:#99b898; --peach:#fecea8; --coral:#ff847c; --rose:#e84a5f; --soft:#e5eddf; --radius:20px; font:16px/1.5 "DM Sans", system-ui, sans-serif; }
+  * { box-sizing:border-box; }
+  body {
+    min-height:100vh; margin:0; color:var(--ink);
+    background:
+      radial-gradient(circle, #2a363b16 1px, transparent 1.4px) 0 0 / 19px 19px,
+      radial-gradient(ellipse at top right, #ff847c44, transparent 45%),
+      linear-gradient(148deg, #dce8d5 0, #f6f3e9 48%, #ffe4d3 100%);
+  }
+  button,input,textarea,select { font:inherit; color:inherit; }
+  button { min-height:44px; cursor:pointer; border:1px solid var(--line); border-radius:10px; background:var(--white); padding:8px 14px; font-weight:650; }
+  button:hover { border-color:#6d8478; }
+  button { transition:background-color .18s, border-color .18s, box-shadow .18s, transform .18s; }
+  button:active:not(:disabled) { transform:scale(.96); }
+  button:disabled { cursor:default; opacity:.55; }
+  :focus-visible { outline:3px solid #52866c; outline-offset:3px; }
+  [hidden] { display:none !important; }
+  h1,h2,h3,p { margin:0; }
+  h1,h2,h3 { line-height:1.12; letter-spacing:-.035em; overflow-wrap:anywhere; }
+  .wrap { width:min(100% - 36px, 850px); margin-inline:auto; }
+  .top { border-bottom:1px solid #fff9; background:#fbf7ed84; }
+  .top .wrap { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:780; letter-spacing:-.035em; white-space:nowrap; }
+  .top button { background:#fffaf2b5; border-radius:999px; }
+  main { padding-block:30px 42px; }
+  .hero {
+    position:relative; isolation:isolate; overflow:hidden; color:#fffaf2;
+    padding:clamp(23px,5vw,44px); border-radius:29px;
+    background:linear-gradient(118deg, #253337 14%, #395048 58%, #71856c 100%);
+    box-shadow:0 17px 35px #2a363b2b, inset 0 1px #ffffff38;
+  }
+  .hero h1 { font-size:clamp(2.65rem,7vw,4.7rem); font-weight:780; text-wrap:balance; }
+  .hero p { color:#f5f3e7; max-width:23rem; margin:12px 0 22px; }
+  .hero button { background:linear-gradient(125deg, #ffe0bc, var(--coral)); color:#312c2b; border-color:transparent; padding-inline:18px; box-shadow:0 5px 18px #1c272935; }
+  .hero::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none; inset:0;
+    background:radial-gradient(circle, #fff5 1px, transparent 1.4px) right top / 16px 16px;
+    opacity:.55;
+    mask-image:linear-gradient(90deg, transparent 10%, #000 100%);
+  }
+  .hero-art {
+    position:absolute; z-index:-1; pointer-events:none; width:320px; aspect-ratio:1;
+    right:-44px; top:-112px; border-radius:50%; opacity:.82;
+    background:repeating-radial-gradient(circle, transparent 0 17px, #fff7 18px 19px, transparent 20px 26px),
+      conic-gradient(from 205deg, #ff847c, #e84a5f, #fecea8 66%, #99b898);
+    box-shadow:0 0 0 14px #ffffff25, 0 0 0 32px #ffffff10;
+    mask-image:linear-gradient(135deg, transparent 16%, #000 62%);
+    animation:art-in .8s cubic-bezier(.2,.75,.35,1) both;
+  }
+  .wave { position:absolute; z-index:-1; pointer-events:none; right:-19px; top:0; height:100%; display:flex; align-items:center; gap:8px; transform:rotate(-12deg); opacity:.45; }
+  .wave i { display:block; width:5px; height:var(--h); border-radius:8px; background:linear-gradient(var(--peach),var(--coral)); }
+  .section { margin-top:32px; }
+  .section-head,.row,.actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .section-head { justify-content:space-between; margin-bottom:13px; }
+  .section-head h2 { font-size:1.55rem; }
+  .count { color:var(--muted); font-size:.87rem; }
+  .filters { display:flex; gap:8px; margin-bottom:16px; }
+  .filters > button { white-space:nowrap; flex:none; }
+  input,textarea,select { width:100%; min-width:0; border:1px solid var(--line); background:var(--white); border-radius:10px; padding:10px 12px; min-height:44px; }
+  .filters select { width:auto; max-width:43%; }
+  .list { display:grid; gap:10px; }
+  .card { display:flex; align-items:center; gap:12px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:12px; min-width:0; box-shadow:0 3px 12px #2a363b0c; }
+  .card-icon { display:grid; place-items:center; flex:none; width:39px; height:39px; border-radius:12px; background:linear-gradient(145deg, #ecf1dc, var(--sage)); color:var(--ink); }
+  .note-card .card-icon { background:linear-gradient(145deg, #ffe5cf, #ffad9c); }
+  .card button { flex:1; min-width:0; text-align:left; border:0; background:none; padding:3px 0; display:grid; gap:4px; }
+  .card button:hover strong { text-decoration:underline; }
+  .card strong,.card .preview { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card small,.preview,.hint,.footer { color:var(--muted); font-size:.88rem; }
+  .card input { width:22px; min-height:22px; height:22px; accent-color:var(--green); flex:none; }
+  .empty { border:1px dashed #9caf9d; border-radius:var(--radius); text-align:center; padding:30px 15px; background:#fffaf2cf; }
+  .empty h3 { margin:0 0 8px; font-size:1.2rem; }
+  .empty p { color:var(--muted); }
+  .selection { position:sticky; bottom:12px; padding:10px; margin-top:10px; background:var(--soft); border:1px solid var(--line); border-radius:12px; justify-content:space-between; box-shadow:0 3px 16px #153e341a; }
+  .primary { background:linear-gradient(135deg, #29393a, #465e50); color:white; border-color:var(--green); }
+  .footer { margin-top:24px; }
+  dialog { width:min(calc(100% - 24px), 640px); max-height:calc(100dvh - 24px); border:1px solid var(--line); border-radius:20px; background:var(--white); color:var(--ink); padding:0; box-shadow:0 16px 72px #0b201c40; }
+  dialog[open] { animation:sheet-in .25s cubic-bezier(.2,.75,.35,1) both; }
+  dialog::backdrop { background:#2a363b94; backdrop-filter:blur(3px); }
+  .dialog-head { position:sticky; top:0; z-index:1; background:linear-gradient(105deg, #e1ebd9, #ffe0c9); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 20px; border-bottom:1px solid var(--line); }
+  .dialog-head h2 { font-size:1.35rem; }
+  .dialog-head button { flex:none; }
+  .body { padding:18px 20px 22px; }
+  .fields { display:grid; gap:14px; }
+  .pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+  label { display:grid; gap:5px; font-size:.88rem; font-weight:680; }
+  label :is(input,textarea,select) { font-size:1rem; font-weight:400; }
+  textarea { min-height:90px; resize:vertical; }
+  #transcript { min-height:150px; }
+  details { border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  summary { cursor:pointer; font-weight:650; padding:3px 0; }
+  details .fields { margin-top:12px; }
+  .actions { margin-top:16px; }
+  .detail-content { white-space:pre-wrap; overflow-wrap:anywhere; margin:7px 0 16px; }
+  .detail-meta { color:var(--muted); margin-bottom:14px; }
+  .detail-field { margin-bottom:13px; }
+  .danger { color:#8a2e27; }
+  #notice { position:fixed; z-index:3; left:50%; bottom:16px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); background:#1b3027; color:white; padding:10px 16px; border-radius:12px; }
+  .error { color:#8a2e27; overflow-wrap:anywhere; }
+  main { padding-bottom:calc(105px + env(safe-area-inset-bottom)); }
+  .navigation { position:fixed; z-index:2; left:50%; bottom:16px; transform:translateX(-50%); width:min(100% - 36px, 500px); display:grid; grid-template-columns:repeat(4,1fr); gap:5px; background:var(--white); border:1px solid var(--line); box-shadow:0 6px 28px #142a2324; border-radius:20px; padding:6px; }
+  .navigation button { display:flex; align-items:center; justify-content:center; gap:7px; border:0; background:transparent; padding-inline:6px; white-space:nowrap; font-size:.83rem; border-radius:14px; color:var(--muted); }
+  .navigation button span { font-size:1.2rem; line-height:1; }
+  .navigation button[aria-current] { background:linear-gradient(135deg, #2a363b, #4b6555); color:white; box-shadow:0 3px 8px #2a363b32; }
+  .top .brand img { border-radius:10px; }
+  .selection { bottom:calc(90px + env(safe-area-inset-bottom)); }
+  #notice { bottom:calc(90px + env(safe-area-inset-bottom)); }
+  .note-card { flex-wrap:wrap; }
+  .note-card .card-tools { margin-left:auto; display:flex; gap:4px; }
+  .note-card .card-tools button { flex:none; min-height:44px; padding:5px 9px; font-size:.85rem; }
+  .home-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .hero .secondary { color:white; background:#2a363be8; border-color:#ffffff65; }
+  .home-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+  .home-tile { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(145deg, #fff9e9, #fbd2bd); border:1px solid #ffffffaa; border-radius:var(--radius); padding:15px; box-shadow:0 7px 18px #2a363b15; }
+  .home-tile + .home-tile { background:linear-gradient(145deg, #f5f8e9, #c5d8bc); }
+  .home-tile::after {
+    content:""; position:absolute; z-index:-1; pointer-events:none; inset:0 0 0 29%;
+    background:repeating-linear-gradient(135deg, transparent 0 10px, #384e431a 10px 11px);
+    mask-image:linear-gradient(90deg, transparent, #000);
+  }
+  .home-tile button { width:100%; margin-top:10px; background:#fffaf2a8; }
+  .home-tile h2 { font-size:1.18rem; }
+  .home-tile p { margin-top:6px; }
+  .note-head { font-size:clamp(2.2rem, 6vw, 3.5rem); }
+  .notes-lead { margin-top:6px; }
+  .categories { display:flex; overflow-x:auto; gap:7px; padding:4px 3px 10px; margin-bottom:7px; scrollbar-width:none; }
+  .categories::-webkit-scrollbar { display:none; }
+  .categories button { white-space:nowrap; border-radius:999px; font-size:.9rem; }
+  .categories button[aria-pressed="true"] { background:linear-gradient(125deg, #dcebd4, var(--sage)); color:var(--ink); border-color:#8aa288; }
+  #note-text { min-height:180px; }
+  #storage-error { margin-bottom:12px; }
+  .note-card { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:start; border-left:4px solid var(--category-color, #99b898); }
+  .note-card > button { width:100%; text-align:left; }
+  .note-card strong { white-space:normal; overflow:visible; overflow-wrap:anywhere; line-height:1.45; }
+  .note-card .card-icon { background:var(--category-color, #99b898); color:#253337; }
+  .note-card .card-tools { grid-column:1/-1; margin:0; display:flex; flex-wrap:wrap; gap:5px; border-top:1px solid var(--line); padding-top:6px; }
+  .note-card .card-tools button { display:block; background:#ffffff70; border:1px solid #d2d8ca; border-radius:8px; font-size:.8rem; padding:5px 9px; text-align:center; }
+  .note-card.expanded .preview { display:block; white-space:pre-wrap; line-height:1.6; }
+  .note-card.expanded strong { white-space:normal; }
+  .note-card.is-hidden { border-style:dashed; background:#e9eae2; }
+  .note-card.is-pinned { box-shadow:0 0 0 1px #baa05e66, 0 4px 15px #2a363b12; }
+  .note-card .card-tools button[aria-pressed="true"] { background:#f5d990; border-color:#c6aa60; }
+  .notes-controls { display:flex; gap:8px; margin:12px 0; align-items:center; flex-wrap:wrap; }
+  .notes-controls select { width:auto; flex:1; }
+  .category-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--category-color); }
+  .media-preview { display:grid; gap:10px; }
+  .media-preview img,.media-preview video { display:block; width:100%; max-height:340px; object-fit:contain; background:#e5eddf; border-radius:12px; }
+  .media-item { display:grid; gap:6px; min-width:0; padding:9px; background:#f0f0e6; border-radius:12px; }
+  .media-item a { overflow-wrap:anywhere; color:var(--green); }
+  .check-label { display:flex; align-items:center; gap:8px; font-weight:500; }
+  .check-label input { width:20px; min-height:20px; accent-color:var(--green); }
+  .spotlight { touch-action:pan-y; }
+  .spotlight #spotlight-text { font-size:1.1rem; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; margin:12px 0 18px; max-width:90%; }
+  .spotlight #spotlight-title { font-size:clamp(1.7rem,5vw,2.7rem); margin-top:8px; }
+  .spotlight .hint { color:#f5f3e7; }
+  .spotlight .spotlight-meta { font-size:.82rem; letter-spacing:.04em; }
+  .notes-heading { padding:20px; border-radius:24px; background:linear-gradient(120deg,#ffddc8,#f6e9d8 65%,#c5d8bc); margin-bottom:16px; box-shadow:0 5px 16px #2a363b10; }
+  .notes-heading.personal-heading { background:linear-gradient(120deg,#f4ced6,#f7e5cc 65%,#d5d1ed); }
+  .notes-heading p { max-width:28rem; }
+  .note-card .attachment-count { color:var(--muted); font-size:.8rem; }
+  [id^="page-"]:not([hidden]) { animation:page-in .28s ease-out both; }
+  @keyframes page-in { from { opacity:0; translate:0 7px; } to { opacity:1; translate:0 0; } }
+  @keyframes sheet-in { from { opacity:0; translate:0 20px; } to { opacity:1; translate:0 0; } }
+  @keyframes art-in { from { opacity:.4; transform:translate(15px,-12px) rotate(-15deg); } to { opacity:.82; transform:none; } }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    button:active:not(:disabled) { transform:none; }
+  }
+  @media (min-width:521px) and (max-width:740px) {
+    .hero-art { right:-106px; top:-136px; }
+  }
+  @media (max-width:520px) {
+    main { padding-top:18px; }
+    .top .wrap { min-height:62px; }
+    .wave { right:-62px; opacity:.19; }
+    .hero p { max-width:19rem; }
+    .hero-art { width:204px; right:-103px; top:-96px; }
+    dialog { margin:auto auto 0; width:100%; max-width:none; max-height:calc(100dvh - 12px); border-radius:18px 18px 0 0; }
+    .body { padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+    .navigation { width:100%; bottom:0; border-radius:18px 18px 0 0; padding:6px 12px calc(6px + env(safe-area-inset-bottom)); }
+    .navigation button { flex-direction:column; gap:4px; min-height:53px; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><img src="./icon-192.png" alt="" width="36" height="36"> Notes</div>
+  <button id="backup" type="button">Impor / ekspor</button>
+</div></header>
+<main class="wrap">
+  <nav class="navigation" aria-label="Navigasi utama">
+    <button type="button" data-page="memo"><span aria-hidden="true">≋</span> Memo</button>
+    <button type="button" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span> Home</button>
+    <button type="button" data-page="notes"><span aria-hidden="true">✎</span> Notes</button>
+    <button type="button" data-page="personal"><span aria-hidden="true">♡</span> Personal</button>
+  </nav>
+  <p id="storage-error" class="error" role="alert" hidden></p>
+  <div id="page-home">
+    <section class="hero spotlight" id="spotlight" aria-labelledby="home-title">
+      <div class="hero-art" aria-hidden="true"></div>
+      <h1 id="home-title">Ruang catatan.</h1>
+      <div id="spotlight-content" hidden>
+        <p class="spotlight-meta" id="spotlight-meta"></p>
+        <h2 id="spotlight-title"></h2>
+        <p id="spotlight-text"></p>
+        <div class="home-actions"><button id="open-spotlight" type="button" class="secondary">Buka catatan</button><button id="shuffle" type="button" class="secondary">Acak lagi ↔</button></div>
+      </div>
+      <p id="spotlight-empty">Pin catatan dari Notes atau Personal untuk ditampilkan di sini.</p>
+      <p id="swipe-hint" class="hint" hidden>Swipe kiri atau kanan untuk catatan berikutnya.</p>
+      <div class="home-actions">
+        <button id="quick-note" type="button">＋ Catat cepat</button>
+        <button id="quick-memo" class="secondary" type="button">＋ Memo rekaman</button>
+      </div>
+    </section>
+    <div class="home-grid">
+      <section class="home-tile">
+        <h2>Notes</h2><p class="hint" id="home-notes-count"></p>
+        <button type="button" data-page="notes">Buka notes</button>
+      </section>
+      <section class="home-tile">
+        <h2>Memo &amp; Transkrip</h2><p class="hint" id="home-memo-count"></p>
+        <button type="button" data-page="memo">Buka arsip</button>
+      </section>
+    </div>
+    <section class="section" aria-labelledby="recent-title">
+      <div class="section-head"><h2 id="recent-title">Terakhir diperbarui</h2></div>
+      <div id="recent-list" class="list"></div>
+    </section>
+  </div>
+  <div id="page-notes" hidden>
+    <div class="section-head notes-heading">
+      <div><h1 class="note-head">Notes</h1><p class="hint notes-lead" id="notes-count"></p></div>
+      <button class="primary" id="new-note" type="button">＋ Catatan baru</button>
+    </div>
+    <div id="categories" class="categories" aria-label="Kategori catatan"></div>
+    <div class="filters">
+      <input id="note-search" type="search" aria-label="Cari catatan" placeholder="Cari teks, Hanzi, atau kategori…">
+      <button id="add-category" type="button">＋ Kategori</button>
+    </div>
+    <div class="notes-controls">
+      <select id="note-visibility" aria-label="Tampilkan catatan"><option value="visible">Ditampilkan</option><option value="hidden">Disembunyikan</option><option value="all">Semua + hidden</option></select>
+      <select id="note-pin-filter" aria-label="Filter pin Notes"><option value="all">Semua pin</option><option value="pinned">Dipin</option><option value="unpinned">Belum dipin</option></select>
+    </div>
+    <div id="note-list" class="list"></div>
+  </div>
+  <div id="page-personal" hidden>
+    <div class="section-head notes-heading personal-heading">
+      <div><h1 class="note-head">Personal</h1><p class="hint notes-lead">Habit, quotes, motivasi, dan hal tentang diri lu.</p><p class="hint" id="personal-count"></p></div>
+      <button class="primary" id="new-personal" type="button">＋ Catatan personal</button>
+    </div>
+    <div id="personal-categories" class="categories" aria-label="Kategori personal"></div>
+    <div class="filters"><input id="personal-search" type="search" aria-label="Cari catatan personal" placeholder="Cari quotes, habit, atau motivasi…"></div>
+    <div class="notes-controls"><select id="personal-visibility" aria-label="Tampilkan catatan personal"><option value="visible">Ditampilkan</option><option value="hidden">Disembunyikan</option><option value="all">Semua + hidden</option></select><select id="personal-pin-filter" aria-label="Filter pin Personal"><option value="all">Semua pin</option><option value="pinned">Dipin</option><option value="unpinned">Belum dipin</option></select></div>
+    <div id="personal-list" class="list"></div>
+  </div>
+  <div id="page-memo" hidden>
+  <section class="hero" aria-labelledby="heading">
+    <div class="wave" aria-hidden="true"><i style="--h:8%"></i><i style="--h:17%"></i><i style="--h:27%"></i><i style="--h:44%"></i><i style="--h:59%"></i><i style="--h:35%"></i><i style="--h:23%"></i><i style="--h:47%"></i><i style="--h:68%"></i><i style="--h:53%"></i><i style="--h:34%"></i><i style="--h:57%"></i><i style="--h:80%"></i><i style="--h:61%"></i><i style="--h:48%"></i><i style="--h:28%"></i><i style="--h:16%"></i></div>
+    <h1 id="heading">Memo rekaman</h1>
+    <p>Tempel transkrip dari Doubao atau iPhone. Simpan terjemahan dan ringkasannya dalam memo yang sama.</p>
+    <button id="new" type="button">＋ Memo baru</button>
+  </section>
+  <section class="section" aria-labelledby="archive-title">
+    <div class="section-head"><div><h2 id="archive-title">Arsip memo</h2><span id="count" class="count"></span></div>
+      <button id="select" type="button" aria-pressed="false">Pilih memo</button></div>
+    <div class="filters">
+      <input id="search" type="search" aria-label="Cari memo" placeholder="Cari judul, nama, tanggal…">
+      <select id="sort" aria-label="Urutan tanggal rekaman"><option value="new">Terbaru</option><option value="old">Terlama</option></select>
+    </div>
+    <div id="memo-list" class="list"></div>
+    <div id="selection" class="row selection" hidden>
+      <span id="selected-count"></span><div class="row"><button id="export-selected" type="button">Ekspor</button><button id="merge" class="primary" type="button">Gabungkan</button></div>
+    </div>
+  </section>
+  </div>
+  <p class="footer">Catatan dan memo tersimpan di browser ini. Ekspor JSON untuk cadangan atau pindah perangkat.</p>
+</main>
+
+<dialog id="note-editor" aria-labelledby="note-editor-title">
+  <div class="dialog-head"><h2 id="note-editor-title">Catatan baru</h2><button type="button" data-close>Tutup</button></div>
+  <form id="note-form" class="body fields">
+    <label>Catatan<textarea id="note-text" name="body" placeholder="Apa yang lagi kepikiran?"></textarea></label>
+    <label>Judul <span class="hint">Opsional</span><input name="title" maxlength="180"></label>
+    <label>Kategori<select id="note-category" name="category"></select></label>
+    <label>Simpan di<select id="note-section" name="section"><option value="notes">Notes</option><option value="personal">Personal</option></select></label>
+    <label>Link<input id="note-link" type="url" placeholder="https://…"></label>
+    <a id="open-note-link" target="_blank" rel="noopener noreferrer" hidden>Buka link ↗</a>
+    <label>Foto / screen recording<input id="note-media" type="file" accept="image/*,video/*" multiple></label>
+    <p class="hint">Foto dan video disimpan di perangkat ini. Buka videonya di editor untuk memutar.</p>
+    <div id="note-attachments" class="media-preview"></div>
+    <label class="check-label"><input id="note-hidden" type="checkbox"> Sembunyikan dari daftar utama dan Home</label>
+    <label class="check-label"><input id="note-pinned" type="checkbox"> Pin catatan untuk tampil di Home</label>
+    <p id="note-error" class="error" role="alert" hidden></p>
+    <div class="row"><button class="primary" type="submit">Simpan catatan</button><button id="delete-note" class="danger" type="button" hidden>Hapus</button></div>
+  </form>
+</dialog>
+
+<dialog id="category-editor" aria-labelledby="category-title">
+  <div class="dialog-head"><h2 id="category-title">Kategori baru</h2><button type="button" data-close>Tutup</button></div>
+  <form id="category-form" class="body fields">
+    <label>Nama kategori<input id="category-name" required maxlength="50" placeholder="Misalnya, Hanzi"></label>
+    <p id="category-error" class="error" role="alert" hidden></p>
+    <button class="primary" type="submit">Tambah kategori</button>
+  </form>
+</dialog>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <div class="dialog-head"><h2 id="editor-title">Memo baru</h2><button type="button" data-close aria-label="Tutup editor">Tutup</button></div>
+  <form id="memo-form" class="body fields">
+    <label>Judul<input id="title" name="title" placeholder="Misalnya, rapat proyek Beijing" required maxlength="180"></label>
+    <div class="pair">
+      <label>Tanggal rekaman<input id="recorded" name="recordedOn" type="date" required></label>
+      <label>Sumber<select name="source"><option>Doubao</option><option>Voice Memos</option><option>Lainnya</option><option>Gabungan</option></select></label>
+    </div>
+    <label>Transkrip asli<textarea id="transcript" name="transcript" placeholder="Tempel transkrip di sini…"></textarea></label>
+    <details id="prompt-panel">
+      <summary>Siapkan instruksi untuk ChatGPT</summary>
+      <div class="fields">
+        <div class="pair">
+          <label>Jenis hasil<select id="output-mode"><option value="Ringkasan">Ringkasan</option><option value="Terjemahan">Terjemahan</option><option value="Terjemahan dan ringkasan">Terjemahan + ringkasan</option><option value="Transkrip yang dirapikan">Rapikan transkrip</option></select></label>
+          <label>Bahasa hasil<select id="output-lang"><option>Indonesia</option><option>English</option><option>Bahasa asli</option></select></label>
+        </div>
+        <label>Panjang<select id="output-length"><option>Sangat singkat</option><option selected>Maksimal satu halaman</option><option>Selengkap mungkin</option></select></label>
+        <label>Instruksi tambahan<input id="custom-instruction" placeholder="Misalnya, pertahankan nama dalam Hanzi"></label>
+        <button id="copy-prompt" type="button">Salin prompt + transkrip</button>
+        <p id="prompt-status" class="hint" role="status">Tempel di ChatGPT Chat, lalu salin hasilnya ke memo ini.</p>
+        <textarea id="prompt-fallback" aria-label="Prompt siap disalin" readonly hidden></textarea>
+      </div>
+    </details>
+    <label>Hasil olahan <span class="hint">Opsional · terjemahan, ringkasan, atau catatan</span><textarea name="output" placeholder="Tempel hasil dari ChatGPT atau Doubao…"></textarea></label>
+    <details id="metadata-panel">
+      <summary>Nama, langkah, dan tanggal penting</summary>
+      <div class="fields">
+        <label>Nama penting<textarea name="people" placeholder="Satu nama per baris"></textarea></label>
+        <label>Keputusan dan langkah berikutnya<textarea name="actions" placeholder="Tulis langkah dan siapa yang bertanggung jawab"></textarea></label>
+        <label>Tanggal penting<textarea name="dates" placeholder="Tulis tanggal dan agendanya"></textarea></label>
+      </div>
+    </details>
+    <p id="editor-error" class="error" role="alert" hidden></p>
+    <button class="primary" type="submit">Simpan memo</button>
+  </form>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="view-title">
+  <div class="dialog-head"><h2 id="view-title">Memo</h2><button type="button" data-close aria-label="Tutup memo">Tutup</button></div>
+  <div class="body">
+    <p id="view-meta" class="detail-meta"></p>
+    <div id="view-content"></div>
+    <div class="actions">
+      <button id="edit" class="primary" type="button">Edit</button>
+      <button id="export-one" type="button">Ekspor JSON</button>
+      <button id="share-one" type="button" hidden>Bagikan JSON</button>
+      <button id="delete" class="danger" type="button">Hapus</button>
+    </div>
+    <p id="viewer-error" class="error" role="alert" hidden></p>
+  </div>
+</dialog>
+
+<dialog id="transfer" aria-labelledby="transfer-title">
+  <div class="dialog-head"><h2 id="transfer-title">Impor / ekspor</h2><button type="button" data-close aria-label="Tutup impor dan ekspor">Tutup</button></div>
+  <div class="body">
+    <p>Ekspor semua catatan, kategori, dan memo dalam satu file JSON. File ekspor memo dari versi sebelumnya juga bisa diimpor.</p>
+    <label class="check-label" style="margin-top:14px"><input type="checkbox" id="include-media"> Sertakan foto dan video dalam JSON</label>
+    <p class="hint">Default berisi teks, link, dan detail lampiran. Sertakan media untuk backup lengkap, ukuran file akan lebih besar.</p>
+    <div class="actions">
+      <button id="export-all" class="primary" type="button">Ekspor semua</button>
+      <button id="import" type="button">Impor JSON</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="transfer-status" class="hint" role="status"></p>
+  </div>
+</dialog>
+<p id="notice" role="status" hidden></p>
+<script src="./memo.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
